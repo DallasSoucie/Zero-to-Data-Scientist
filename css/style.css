@@ -193,3 +193,20 @@ ul.res li{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-bot
 .flow-wrap{cursor:grab;user-select:none;-webkit-user-select:none}
 .flow-wrap.panning{cursor:grabbing}
 .flow-wrap.panning .f-node{pointer-events:none}
+
+/* specialty explanations */
+.chip-g{display:inline-flex;align-items:center}
+.chip-g .chip{border-top-right-radius:0;border-bottom-right-radius:0}
+.info{border-radius:0 99px 99px 0;border:1.5px solid var(--line);border-left:0;padding:.3rem .55rem;font-size:.85rem;line-height:1.25;background:var(--chip);color:var(--muted)}
+.info:hover{color:var(--ink)}
+.info-dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:.8rem 0;font-size:.92rem}
+.info-dl dt{font-weight:700}
+.info-dl dd{margin:0}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.7rem}
+.guide-card{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:.7rem .85rem;background:var(--bg);display:flex;flex-direction:column}
+.guide-card h4{margin:0 0 .3rem;display:flex;align-items:center;gap:.45rem}
+.guide-card .dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--c)}
+.guide-card p{margin:.25rem 0;font-size:.87rem}
+.guide-card .info-more{margin-top:auto;align-self:flex-start}
+#guide h3{margin:1.2rem 0 .5rem;font-size:1rem}
+@media (max-width:560px){.info-dl{grid-template-columns:1fr}.info-dl dt{margin-top:.3rem}}

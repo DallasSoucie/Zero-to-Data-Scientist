@@ -203,7 +203,7 @@ document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
 
 function renderPicker() {
   $('#pick-body').innerHTML = TYPES.map(([type, title, blurb]) => `<div class="pick-sec"><h3>${title}</h3><p class="muted">${blurb}</p><div class="chips">` +
-    SPECS.filter(s => s.type === type).map(s => `<label class="chip" style="--c:${s.c}" title="${esc(s.d)}"><input type="checkbox" value="${s.id}" ${specOn(s) ? 'checked' : ''} ${type === 'core' ? 'disabled' : ''}><span class="dot"></span>${esc(s.t)}</label>`).join('') +
+    SPECS.filter(s => s.type === type).map(s => `<span class="chip-g"><label class="chip" style="--c:${s.c}" title="${esc(s.d)}"><input type="checkbox" value="${s.id}" ${specOn(s) ? 'checked' : ''} ${type === 'core' ? 'disabled' : ''}><span class="dot"></span>${esc(s.t)}</label><button class="info" data-info="${s.id}" aria-label="About ${esc(s.t)}" title="What is this?">ⓘ</button></span>`).join('') +
     '</div></div>').join('') + '<div class="rec" id="rec"></div>';
   updateRec();
 }
@@ -218,6 +218,34 @@ $('#pick-body').addEventListener('change', e => {
   const v = e.target.value;
   S.spec = e.target.checked ? [...new Set([...S.spec, v])] : S.spec.filter(x => x !== v);
   save(); updateRec(); render();
+});
+
+// ---------- specialty explanations ----------
+const TYPE_NAME = Object.fromEntries(TYPES.map(([k, t]) => [k, t.replace(/ \(.*/, '')]));
+function showSpec(id) {
+  const s = SPECS.find(x => x.id === id), i = INFO[id]; if (!s || !i) return;
+  const nodes = (s.g || []).flatMap(g => g.n.map(n => ({ n, ph: RM.phases.find(p => p.id === g.ph) })));
+  const projs = Object.entries(s.p || {}).map(([m, ps]) => `${esc(RM.ms.find(x => x.id === m).t.replace(/:.*/, ''))}: ${ps.length}`);
+  const recs = (s.rec || []).map(r => SPECS.find(x => x.id === r)).filter(Boolean);
+  open(s.t, `<div class="tags"><span class="tag c" style="--c:${s.c}">${TYPE_NAME[s.type]}</span>${s.type === 'core' ? '<span class="tag">Always included</span>' : specOn(s) ? '<span class="tag">✓ In your roadmap</span>' : ''}</div>
+    <p>${esc(i.what)}</p>
+    <dl class="info-dl"><dt>Typical jobs</dt><dd>${esc(i.jobs)}</dd><dt>Who hires (BC/AB)</dt><dd>${esc(i.where)}</dd><dt>Good fit if</dt><dd>${esc(i.fit)}</dd></dl>
+    ${nodes.length ? `<h3>What it adds to your roadmap</h3><p class="muted">${nodes.length} topics and ${Object.values(s.p || {}).flat().length} projects (${projs.join(' · ')}).</p><div class="deps"><div>${nodes.map(({ n, ph }) => `<button class="link-chip" data-goto="${n.id}" title="${esc(ph.t)}">${esc(n.t)}</button>`).join('')}</div></div>` : ''}
+    ${recs.length ? `<h3>Pairs well with</h3><div class="deps"><div>${recs.map(r => `<button class="link-chip" data-info="${r.id}">${esc(r.t)}</button>`).join('')}</div></div>` : ''}
+    ${s.type === 'core' ? '' : `<button class="done-btn${specOn(s) ? ' is-done' : ''}" data-toggle-spec="${s.id}">${specOn(s) ? 'Remove from my roadmap' : 'Add to my roadmap'}</button>`}`);
+}
+function renderGuide() {
+  $('#guide-body').innerHTML = TYPES.map(([type, title]) => `<h3>${title}</h3><div class="guide-grid">` + SPECS.filter(s => s.type === type).map(s => {
+    const i = INFO[s.id] || {};
+    return `<article class="guide-card" style="--c:${s.c}"><h4><span class="dot"></span>${esc(s.t)}</h4><p>${esc(i.what || s.d)}</p><p class="muted"><b>Jobs:</b> ${esc(i.jobs || '')}</p><button class="info-more" data-info="${s.id}">Details${s.g ? ', topics & projects' : ''} →</button></article>`;
+  }).join('') + '</div>').join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-info]'); if (b) { e.preventDefault(); return showSpec(b.dataset.info); }
+  const t = e.target.closest('[data-toggle-spec]'); if (!t) return;
+  const id = t.dataset.toggleSpec;
+  S.spec = S.spec.includes(id) ? S.spec.filter(x => x !== id) : [...S.spec, id];
+  save(); renderPicker(); render(); showSpec(id);
 });
 
 // ---------- dialog ----------
@@ -313,7 +341,7 @@ Object.entries(NODES).forEach(([id, { n }]) => {
 });
 RM.ms.forEach(m => console.assert(m.p.length >= 20 && m.p.length <= 40, m.id, 'core projects should be 20–40, has', m.p.length));
 
-renderPicker(); render(); renderSources();
+renderPicker(); render(); renderSources(); renderGuide();
 const h = location.hash.match(/^#([nm])\/(.+)$/);
 if (h) (h[1] === 'n' ? showNode : showMs)(decodeURIComponent(h[2]));
 })();

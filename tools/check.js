@@ -5,8 +5,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/src="(data\/[^"]+)"/g)].map(m => m[1]);
 const ctx = vm.createContext({ console, encodeURIComponent });
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-vm.runInContext('this.SPECS=SPECS;this.RM=RM;this.RES=RES;this.SRC=SRC;this.LANES=LANES;this.REQ=REQ;', ctx);
-const { RM, SPECS, RES, SRC, LANES, REQ } = ctx;
+vm.runInContext('this.SPECS=SPECS;this.RM=RM;this.RES=RES;this.SRC=SRC;this.LANES=LANES;this.REQ=REQ;this.INFO=INFO;', ctx);
+const { RM, SPECS, RES, SRC, LANES, REQ, INFO } = ctx;
 const errs = [], ids = new Set();
 const res = r => typeof r === 'string' ? RES[r] : r;
 const checkNode = (n, where) => {
@@ -46,6 +46,8 @@ Object.entries(REQ).forEach(([id, rs]) => {
 });
 const seen = {}, cyc = id => { if (seen[id] === 1) return errs.push(`cycle at ${id}`); if (seen[id]) return; seen[id] = 1; (REQ[id] || []).forEach(cyc); seen[id] = 2; };
 Object.keys(REQ).forEach(cyc);
+SPECS.forEach(s => ['what', 'jobs', 'where', 'fit'].forEach(k => INFO[s.id]?.[k] || errs.push(`INFO.${s.id}.${k} missing`)));
+Object.keys(INFO).forEach(id => SPECS.some(s => s.id === id) || errs.push(`INFO for unknown track ${id}`));
 console.log(`${files.length} files · ${RM.phases.length} phases · ${SPECS.length} tracks · ${nodes} nodes · ${projs} projects`);
 RM.ms.forEach(m => console.log(`  ${m.id}: ${m.p.length} core + ${SPECS.reduce((a, s) => a + ((s.p || {})[m.id] || []).length, 0)} from tracks`));
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }

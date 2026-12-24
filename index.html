@@ -14,6 +14,7 @@
     <nav aria-label="Sections">
       <a href="#roadmap">Roadmap</a>
       <a href="#picker">Specialties</a>
+      <a href="#guide">Specialty guide</a>
       <a href="#sources">Data sources</a>
       <a href="#about">How to use</a>
     </nav>
@@ -25,7 +26,7 @@
   <section class="intro">
     <h2>From pre-algebra to hired data scientist — no degree required</h2>
     <p>Work top to bottom. Each <b>phase</b> is a set of topics; click any box for step-by-step learning, free and paid resources, and tests or projects that prove you learned it. At each <b>🏁 checkpoint</b>, stop learning and build projects. They range from easy to capstone and use real data from BC, Alberta and Canada.</p>
-    <p class="muted">Pick specialties below and the roadmap adds the right topics to the right phases and the right projects to each checkpoint. Your progress is saved in this browser. Use <b>Export</b> to back it up before you move the site to a new host.</p>
+    <p class="muted">Pick specialties below (tap ⓘ on any of them for an explanation) and the roadmap adds the right topics to the right phases and the right projects to each checkpoint. Your progress is saved in this browser. Use <b>Export</b> to back it up before you move the site to a new host.</p>
     <div class="tools">
       <button id="exp">Export progress</button>
       <label class="btn">Import progress<input type="file" id="imp" accept="application/json" hidden></label>
@@ -56,6 +57,12 @@
   </div>
 
   <div id="roadmap"></div>
+
+  <section id="guide" class="page">
+    <h2>Specialty guide</h2>
+    <p class="muted">What each specialty, industry focus and tool track is, the jobs it leads to, and who hires for it in BC and Alberta. Open any card to see the topics and projects it adds, then add it to your roadmap. Not sure where to start? Pick one specialty and one industry. You can add more later.</p>
+    <div id="guide-body"></div>
+  </section>
 
   <section id="sources" class="page">
     <h2>Data sources</h2>
@@ -92,6 +99,7 @@
 <script src="data/spec-industry.js"></script>
 <script src="data/spec-tools.js"></script>
 <script src="data/flow.js"></script>
+<script src="data/spec-info.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
