@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to Data Scientist — Self-Taught Roadmap (BC · Alberta · Canada)</title>
+<meta name="description" content="An all-in-one roadmap from pre-algebra to job-ready data scientist without university, with specialties, checkpoints and Canadian open-data projects.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1><a href="#" class="home">Zero → Data Scientist</a></h1>
+    <nav aria-label="Sections">
+      <a href="#roadmap">Roadmap</a>
+      <a href="#picker">Specialties</a>
+      <a href="#sources">Data sources</a>
+      <a href="#about">How to use</a>
+    </nav>
+    <div class="overall" title="Learning nodes completed"><span id="ov-text">0%</span><div class="bar"><span id="ov-bar"></span></div></div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>From pre-algebra to hired data scientist — no degree required</h2>
+    <p>Work top to bottom. Each <b>phase</b> is a set of topics; click any box for step-by-step learning, free and paid resources, and tests or projects that prove you learned it. At each <b>🏁 checkpoint</b>, stop learning and build projects. They range from easy to capstone and use real data from BC, Alberta and Canada.</p>
+    <p class="muted">Pick specialties below and the roadmap adds the right topics to the right phases and the right projects to each checkpoint. Your progress is saved in this browser. Use <b>Export</b> to back it up before you move the site to a new host.</p>
+    <div class="tools">
+      <button id="exp">Export progress</button>
+      <label class="btn">Import progress<input type="file" id="imp" accept="application/json" hidden></label>
+      <button id="rst">Reset progress</button>
+    </div>
+  </section>
+
+  <details class="picker" id="picker" open>
+    <summary><h2>Specialties, industry focus &amp; tool tracks</h2><span id="pick-count" class="muted"></span></summary>
+    <div id="pick-body"></div>
+  </details>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="lg lg-phase"></i>Phase</span>
+    <span><i class="lg lg-group"></i>Topic group</span>
+    <span><i class="lg lg-node"></i>Learning node (click)</span>
+    <span><i class="lg lg-spec"></i>Added by a specialty or tool</span>
+    <span><i class="lg lg-ms"></i>Checkpoint: build projects</span>
+  </div>
+
+  <div id="roadmap" class="roadmap"></div>
+
+  <section id="sources" class="page">
+    <h2>Data sources</h2>
+    <p class="muted">Every project links to its data. These are the main portals, grouped by region. Check each dataset's licence; most use the Open Government Licence (BC, Alberta, Canada or municipal).</p>
+    <div id="src-body"></div>
+  </section>
+
+  <section id="about" class="page">
+    <h2>How to use this roadmap</h2>
+    <ol>
+      <li><b>Go in order.</b> Each phase builds on the one before it. Math runs alongside coding, so you are never doing only math for months.</li>
+      <li><b>Each node:</b> follow the steps, use one or two resources (not all of them), then pass the tests or projects. Mark the node done only once you can do the checks without help.</li>
+      <li><b>Checkpoints are compulsory.</b> Do at least 3 projects at each one: one easy, one medium, and one hard or portfolio project. Put the best ones on GitHub with a README.</li>
+      <li><b>Specialties:</b> pick one or two to start. Geospatial pairs well with Environmental, Forestry or Public Sector. Adding more makes the path longer.</li>
+      <li><b>Pace:</b> about 15–20 hours a week gets you from zero to job-ready in roughly 2–3 years. Time estimates are shown on each phase.</li>
+      <li><b>Free first:</b> every topic has free resources. Paid ones are optional shortcuts, and a library card often gets you O'Reilly or LinkedIn Learning for free. Check your public library (Vancouver, Victoria, PG, Edmonton and Calgary libraries all offer databases).</li>
+    </ol>
+    <p class="muted">Levels: <b>Easy</b> (hours) · <b>Medium</b> (a weekend) · <b>Hard</b> (1–2 weeks) · <b>Portfolio</b> (2–4 weeks, show employers) · <b>Capstone</b> (1–3 months, your flagship project).</p>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-head"><h2 id="dlg-title"></h2><button class="x" id="dlg-x" aria-label="Close">✕</button></div>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script src="data/resources.js"></script>
+<script src="data/sources.js"></script>
+<script src="data/core.js"></script>
+<script src="data/core2.js"></script>
+<script src="data/projects.js"></script>
+<script src="data/spec-geo.js"></script>
+<script src="data/spec-ai.js"></script>
+<script src="data/spec-industry.js"></script>
+<script src="data/spec-tools.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

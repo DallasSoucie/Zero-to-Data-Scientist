@@ -1,0 +1,37 @@
+// Content check: node tools/check.js  — loads data/*.js in the order index.html does and validates the brief's minimums.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const files = [...html.matchAll(/src="(data\/[^"]+)"/g)].map(m => m[1]);
+const ctx = vm.createContext({ console, encodeURIComponent });
+for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+vm.runInContext('this.SPECS=SPECS;this.RM=RM;this.RES=RES;this.SRC=SRC;', ctx);
+const { RM, SPECS, RES, SRC } = ctx;
+const errs = [], ids = new Set();
+const res = r => typeof r === 'string' ? RES[r] : r;
+const checkNode = (n, where) => {
+  if (ids.has(n.id)) errs.push(`duplicate id ${n.id}`); ids.add(n.id);
+  if (n.st.length < 4) errs.push(`${where}/${n.id}: ${n.st.length} steps`);
+  if (n.ch.length < 3 || n.ch.length > 5) errs.push(`${where}/${n.id}: ${n.ch.length} checks`);
+  n.ch.forEach(c => /^[TP]:/.test(c) || errs.push(`${n.id}: bad check ${c}`));
+  if (n.r.length < 5) errs.push(`${where}/${n.id}: ${n.r.length} resources`);
+  n.r.forEach(r => { const x = res(r); if (!x || !/^https?:/.test(x[1]) || !['free', 'paid', 'freemium'].includes(x[2])) errs.push(`${n.id}: bad resource ${JSON.stringify(r)}`); });
+};
+const checkProj = (p, where) => {
+  if (!(p[0] >= 1 && p[0] <= 5) || p.length !== 6) errs.push(`${where}: bad project ${p[1]}`);
+  p[3].forEach(d => { const x = typeof d === 'string' ? SRC[d] : d; if (!x || !/^https?:/.test(x[1])) errs.push(`${where}/${p[1]}: bad source ${JSON.stringify(d)}`); });
+};
+let nodes = 0, projs = 0;
+RM.phases.forEach(p => p.g.forEach(g => g.n.forEach(n => { checkNode(n, p.id); nodes++; })));
+RM.ms.forEach(m => { if (m.p.length < 20 || m.p.length > 40) errs.push(`${m.id}: ${m.p.length} core projects`); m.p.forEach(p => { checkProj(p, m.id); projs++; }); });
+const phaseIds = RM.phases.map(p => p.id), msIds = RM.ms.map(m => m.id);
+SPECS.forEach(s => {
+  (s.g || []).forEach(g => { if (!phaseIds.includes(g.ph)) errs.push(`${s.id}: bad phase ${g.ph}`); g.n.forEach(n => { checkNode(n, s.id); nodes++; }); });
+  Object.entries(s.p || {}).forEach(([m, ps]) => { if (!msIds.includes(m)) errs.push(`${s.id}: bad milestone ${m}`); ps.forEach(p => { checkProj(p, s.id + '/' + m); projs++; }); });
+  (s.rec || []).forEach(r => SPECS.some(x => x.id === r) || errs.push(`${s.id}: unknown rec ${r}`));
+});
+SPECS.forEach(s => (s.g || []).forEach(g => g.after && !ids.has(g.after) && errs.push(`${s.id}: unknown after ${g.after}`)));
+console.log(`${files.length} files · ${RM.phases.length} phases · ${SPECS.length} tracks · ${nodes} nodes · ${projs} projects`);
+RM.ms.forEach(m => console.log(`  ${m.id}: ${m.p.length} core + ${SPECS.reduce((a, s) => a + ((s.p || {})[m.id] || []).length, 0)} from tracks`));
+if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+console.log('OK');
