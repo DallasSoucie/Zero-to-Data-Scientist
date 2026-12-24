@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const KEY = 'ds-roadmap-v1';
-const S = Object.assign({ done: {}, steps: {}, proj: {}, spec: null, view: matchMedia('(max-width: 760px)').matches ? 'list' : 'flow' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const S = Object.assign({ done: {}, steps: {}, proj: {}, spec: null, view: 'list' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 if (!S.spec) S.spec = SPECS.filter(s => s.on).map(s => s.id);
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
