@@ -38,15 +38,24 @@
     <div id="pick-body"></div>
   </details>
 
-  <div class="legend" aria-label="Legend">
-    <span><i class="lg lg-phase"></i>Phase</span>
-    <span><i class="lg lg-group"></i>Topic group</span>
-    <span><i class="lg lg-node"></i>Learning node (click)</span>
-    <span><i class="lg lg-spec"></i>Added by a specialty or tool</span>
-    <span><i class="lg lg-ms"></i>Checkpoint: build projects</span>
+  <div class="view-bar">
+    <div class="view-toggle" role="group" aria-label="Roadmap view">
+      <button data-view="flow" aria-pressed="true">Flow view</button>
+      <button data-view="list" aria-pressed="false">List view</button>
+    </div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button data-zoom="-0.1" aria-label="Zoom out">−</button><span id="zoom-val">100%</span><button data-zoom="0.1" aria-label="Zoom in">+</button><button data-zoom="fit">Fit width</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i class="lg lg-node"></i>Learning node (click)</span>
+      <span><i class="lg lg-ready"></i>Ready: everything it builds on is done</span>
+      <span><i class="lg lg-spec"></i>Added by a specialty or tool</span>
+      <span><i class="lg lg-ms"></i>Checkpoint: build projects</span>
+    </div>
+    <p class="muted view-help">Flow view: each column is a subject. Topics on the same row can be learned at the same time; lines show what each topic builds on. Hover a topic to trace its links, and scroll sideways to see every column.</p>
   </div>
 
-  <div id="roadmap" class="roadmap"></div>
+  <div id="roadmap"></div>
 
   <section id="sources" class="page">
     <h2>Data sources</h2>
@@ -82,6 +91,7 @@
 <script src="data/spec-ai.js"></script>
 <script src="data/spec-industry.js"></script>
 <script src="data/spec-tools.js"></script>
+<script src="data/flow.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

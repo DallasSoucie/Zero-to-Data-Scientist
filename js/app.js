@@ -1,8 +1,8 @@
-/* Renders the roadmap from the data/*.js globals: RES, SRC, RM, SPECS. */
+/* Renders the roadmap from the data/*.js globals: RES, SRC, RM, SPECS, LANES, REQ. */
 (() => {
 'use strict';
 const KEY = 'ds-roadmap-v1';
-const S = Object.assign({ done: {}, steps: {}, proj: {}, spec: null }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const S = Object.assign({ done: {}, steps: {}, proj: {}, spec: null, view: matchMedia('(max-width: 760px)').matches ? 'list' : 'flow' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 if (!S.spec) S.spec = SPECS.filter(s => s.on).map(s => s.id);
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -13,7 +13,7 @@ const IND = { gov: 'Government', health: 'Health care', crime: 'Crime & policing
 const REG = { BC: 'British Columbia', AB: 'Alberta', CA: 'Canada', PG: 'Prince George', VAN: 'Vancouver', VIC: 'Victoria', EDM: 'Edmonton', CGY: 'Calgary', GL: 'Global' };
 const TYPES = [
   ['core', 'Standard (always included)', 'Standard across every data science job, so these are already in the core path and cannot be turned off.'],
-  ['spec', 'Specialties', 'Each one adds topics to the phases where they belong and projects to the checkpoints.'],
+  ['spec', 'Specialties', 'Each one adds a column of topics, linked to the core topics they build on, and projects to the checkpoints.'],
   ['ind', 'Industry focus', 'Domain knowledge and industry projects. Pick the industries you want to work in.'],
   ['tool', 'Tool tracks', 'Software that job postings ask for. ETL/ELT and Power BI are on by default because so many BC and Alberta postings ask for them.']
 ];
@@ -22,11 +22,17 @@ const specOn = s => s.type === 'core' || S.spec.includes(s.id);
 const active = () => SPECS.filter(specOn);
 const res = r => typeof r === 'string' ? (RES[r] || console.warn('missing resource', r) || [r, '#', 'free']) : r;
 const src = d => typeof d === 'string' ? (SRC[d] || console.warn('missing source', d) || [d, '#']) : d;
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 
-// Build the node index once; specialty nodes remember their specialty.
-const NODES = {};
+// Node index; specialty nodes remember their specialty. Without a REQ entry a specialty node builds on the previous node in its group.
+const NODES = {}, PREV = {};
 RM.phases.forEach(p => p.g.forEach(g => g.n.forEach(n => NODES[n.id] = { n, ph: p })));
-SPECS.forEach(s => (s.g || []).forEach(g => g.n.forEach(n => NODES[n.id] = { n, ph: RM.phases.find(p => p.id === g.ph), spec: s })));
+SPECS.forEach(s => (s.g || []).forEach(g => g.n.forEach((n, i) => {
+  NODES[n.id] = { n, ph: RM.phases.find(p => p.id === g.ph), spec: s };
+  if (i) PREV[n.id] = g.n[i - 1].id;
+})));
+const LANE_OF = {};
+LANES.forEach(l => l.ids.forEach(id => LANE_OF[id] = l.id));
 
 function groupsFor(ph) {
   const gs = ph.g.map(g => ({ ...g }));
@@ -37,37 +43,145 @@ function groupsFor(ph) {
   }));
   return gs;
 }
+const phaseNodes = ph => groupsFor(ph).flatMap(g => g.n);
+const onIds = () => new Set(RM.phases.flatMap(p => phaseNodes(p).map(n => n.id)));
+const reqsOf = (id, on) => (REQ[id] ?? (PREV[id] ? [PREV[id]] : [])).filter(r => on.has(r));
 function projectsFor(m) {
   const out = m.p.map(p => ({ p, pid: m.id + ':' + p[1] }));
   active().forEach(s => ((s.p || {})[m.id] || []).forEach(p => out.push({ p, spec: s, pid: m.id + ':' + s.id + ':' + p[1] })));
   return out;
 }
-const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const nodeBtn = (n, spec, extra = '', style = '') => `<button class="node${S.done[n.id] ? ' done' : ''}${spec ? ' spec' : ''}${extra}" data-node="${n.id}"${style || (spec ? ` style="--c:${spec.c}"` : '')}><span class="tick"></span><span class="nt">${esc(n.t)}</span>${n.w ? `<span class="np">${esc(n.w)}</span>` : ''}</button>`;
+const msBox = m => { const ps = projectsFor(m), pd = ps.filter(x => S.proj[x.pid]).length; return `<button class="ms-box" data-ms="${m.id}"><b>🏁 ${esc(m.t)}</b><span>${esc(m.sub)} · ${ps.length} projects · ${pd} done</span></button>`; };
+const phaseStats = ph => { const ids = phaseNodes(ph).map(n => n.id); return [ids.filter(id => S.done[id]).length, ids.length]; };
 
 function render() {
-  let all = 0, doneAll = 0, html = '';
+  const ids = [...onIds()], d = ids.filter(id => S.done[id]).length;
+  $('#ov-text').textContent = pct(d, ids.length) + '% · ' + d + '/' + ids.length;
+  $('#ov-bar').style.width = pct(d, ids.length) + '%';
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.view));
+  (S.view === 'list' ? renderList : renderFlow)();
+  applyZoom();
+}
+
+// ---------- list view: one spine, groups branching left and right ----------
+function renderList() {
+  let html = '<div class="roadmap">';
   RM.phases.forEach((ph, i) => {
-    const gs = groupsFor(ph);
-    const ids = gs.flatMap(g => g.n.map(n => n.id));
-    const d = ids.filter(id => S.done[id]).length;
-    all += ids.length; doneAll += d;
-    html += `<section class="phase" id="${ph.id}"><div class="phase-head"><div class="ph-box"><span class="ph-num">Phase ${i}</span><h2>${esc(ph.t)}</h2><p>${esc(ph.d)}</p><div class="ph-meta"><span>⏱ ${esc(ph.est)}</span><div class="bar"><span style="width:${pct(d, ids.length)}%"></span></div><span>${d}/${ids.length}</span></div></div></div>`;
-    gs.forEach((g, j) => {
-      const c = g.spec ? ` style="--c:${g.spec.c}"` : '';
-      html += `<div class="grp ${j % 2 ? 'r' : 'l'}${g.spec ? ' spec' : ''}"${c}><div class="g-side">` +
-        g.n.map(n => `<button class="node${S.done[n.id] ? ' done' : ''}${g.spec ? ' spec' : ''}" data-node="${n.id}"><span class="tick"></span><span class="nt">${esc(n.t)}</span>${n.w ? `<span class="np">${esc(n.w)}</span>` : ''}</button>`).join('') +
-        `</div><div class="g-spine"><div class="g-box">${esc(g.t)}${g.spec ? `<small>${esc(g.spec.t)}</small>` : ''}</div></div></div>`;
+    const [d, t] = phaseStats(ph);
+    html += `<section class="phase" id="${ph.id}"><div class="phase-head"><div class="ph-box"><span class="ph-num">Phase ${i}</span><h2>${esc(ph.t)}</h2><p>${esc(ph.d)}</p><div class="ph-meta"><span>⏱ ${esc(ph.est)}</span><div class="bar"><span style="width:${pct(d, t)}%"></span></div><span>${d}/${t}</span></div></div></div>`;
+    groupsFor(ph).forEach((g, j) => {
+      html += `<div class="grp ${j % 2 ? 'r' : 'l'}${g.spec ? ' spec' : ''}"${g.spec ? ` style="--c:${g.spec.c}"` : ''}><div class="g-side">${g.n.map(n => nodeBtn(n, g.spec)).join('')}</div><div class="g-spine"><div class="g-box">${esc(g.t)}${g.spec ? `<small>${esc(g.spec.t)}</small>` : ''}</div></div></div>`;
     });
     html += '</section>';
-    RM.ms.filter(m => m.after === ph.id).forEach(m => {
-      const ps = projectsFor(m), pd = ps.filter(x => S.proj[x.pid]).length;
-      html += `<section class="ms" id="${m.id}"><button class="ms-box" data-ms="${m.id}"><b>🏁 ${esc(m.t)}</b><span>${esc(m.sub)} · ${ps.length} projects · ${pd} done</span></button></section>`;
-    });
+    RM.ms.filter(m => m.after === ph.id).forEach(m => html += `<section class="ms" id="${m.id}">${msBox(m)}</section>`);
   });
-  $('#roadmap').innerHTML = html;
-  $('#ov-text').textContent = pct(doneAll, all) + '% · ' + doneAll + '/' + all;
-  $('#ov-bar').style.width = pct(doneAll, all) + '%';
+  $('#roadmap').innerHTML = html + '</div>';
 }
+
+// ---------- flow view: lanes as columns, rows from prerequisites ----------
+const MAX_W = 2; // widest a lane may get; extra parallel topics drop to the next free row
+function flowModel() {
+  const on = onIds();
+  const lanes = LANES.map(l => ({ id: l.id, t: l.t }));
+  active().filter(s => (s.g || []).length).forEach(s => lanes.push({ id: s.id, t: s.t, c: s.c }));
+  const laneOf = id => LANE_OF[id] || NODES[id].spec.id;
+  const row = {}, occ = {}, bands = [];
+  let r = 0;
+  RM.phases.forEach((ph, pi) => {
+    bands.push({ ph, pi, row: r++ });
+    const start = r, nodes = phaseNodes(ph);
+    const place = id => {
+      if (row[id] !== undefined) return row[id];
+      let at = Math.max(start, ...reqsOf(id, on).map(q => place(q) + 1));
+      const lane = laneOf(id);
+      while (((occ[lane] ||= {})[at] ||= []).length >= MAX_W) at++;
+      occ[lane][at].push(id);
+      return row[id] = at;
+    };
+    nodes.forEach(n => place(n.id));
+    r = Math.max(start, ...nodes.map(n => row[n.id] + 1));
+    RM.ms.filter(m => m.after === ph.id).forEach(m => bands.push({ m, row: r++ }));
+  });
+  let col = 1;
+  lanes.forEach(l => {
+    l.w = Math.max(1, ...Object.values(occ[l.id] || {}).map(a => a.length));
+    l.col = col; col += l.w;
+  });
+  const cell = {};
+  lanes.forEach(l => Object.entries(occ[l.id] || {}).forEach(([rw, ids]) => ids.forEach((id, k) => cell[id] = [+rw, l.col + k])));
+  const edges = [...on].flatMap(id => reqsOf(id, on).map(q => [q, id]));
+  return { lanes, bands, cell, edges, rows: r, cols: col - 1, on };
+}
+
+function renderFlow() {
+  const M = flowModel();
+  const R = x => x + 2; // row 1 holds the lane headers
+  let h = `<div class="flow-wrap"><div class="flow" style="grid-template-columns:repeat(${M.cols},var(--colw))">`;
+  M.lanes.forEach(l => {
+    const c = l.c ? ` style="--c:${l.c};grid-column:${l.col}/span ${l.w}"` : ` style="grid-column:${l.col}/span ${l.w}"`;
+    h += `<div class="lane-h"${c}>${esc(l.t)}</div><div class="lane-bg"${c.replace('"', `"grid-row:2/${R(M.rows)};`)}></div>`;
+  });
+  M.bands.forEach(b => {
+    if (b.ph) {
+      const [d, t] = phaseStats(b.ph);
+      h += `<section class="f-band f-phase" id="${b.ph.id}" style="grid-row:${R(b.row)}"><div class="stick"><span class="ph-num">Phase ${b.pi}</span><b>${esc(b.ph.t)}</b><span class="muted-i">⏱ ${esc(b.ph.est)} · ${d}/${t} done</span></div></section>`;
+    } else h += `<section class="f-band f-ms" id="${b.m.id}" style="grid-row:${R(b.row)}"><div class="stick">${msBox(b.m)}</div></section>`;
+  });
+  Object.entries(M.cell).forEach(([id, [rw, c]]) => {
+    const x = NODES[id], ready = !S.done[id] && reqsOf(id, M.on).every(q => S.done[q]);
+    h += nodeBtn(x.n, x.spec, ' f-node' + (ready ? ' ready' : ''), ` style="grid-row:${R(rw)};grid-column:${c}${x.spec ? ';--c:' + x.spec.c : ''}"`);
+  });
+  $('#roadmap').innerHTML = h + '<svg class="edges" aria-hidden="true"></svg></div></div>';
+  applyZoom();
+  drawEdges(M.edges);
+}
+
+let lastEdges = [];
+function drawEdges(edges) {
+  lastEdges = edges;
+  const flow = $('.flow'); if (!flow) return;
+  const svg = flow.querySelector('.edges');
+  svg.setAttribute('width', flow.scrollWidth); svg.setAttribute('height', flow.scrollHeight);
+  const box = id => flow.querySelector(`[data-node="${id}"]`);
+  svg.innerHTML = edges.map(([a, b]) => {
+    const A = box(a), B = box(b); if (!A || !B) return '';
+    const x1 = A.offsetLeft + A.offsetWidth / 2, y1 = A.offsetTop + A.offsetHeight, x2 = B.offsetLeft + B.offsetWidth / 2, y2 = B.offsetTop;
+    const dy = Math.max(18, Math.min(80, (y2 - y1) / 2));
+    return `<path data-a="${a}" data-b="${b}" class="${S.done[a] ? 'done' : ''}" d="M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}"/>`;
+  }).join('');
+}
+new ResizeObserver(() => S.view === 'flow' && drawEdges(lastEdges)).observe($('#roadmap'));
+
+// Hover or focus a node to trace what it builds on and what it leads to.
+function trace(id) {
+  const flow = $('.flow'); if (!flow) return;
+  flow.classList.toggle('focus', !!id);
+  flow.querySelectorAll('.rel,.hl').forEach(e => e.classList.remove('rel', 'hl'));
+  if (!id) return;
+  flow.querySelectorAll(`path[data-a="${id}"],path[data-b="${id}"]`).forEach(p => {
+    p.classList.add('hl');
+    [p.dataset.a, p.dataset.b].forEach(n => flow.querySelector(`[data-node="${n}"]`)?.classList.add('rel'));
+  });
+  flow.querySelector(`[data-node="${id}"]`)?.classList.add('rel');
+}
+['mouseover', 'focusin'].forEach(ev => $('#roadmap').addEventListener(ev, e => { const n = e.target.closest('.f-node'); if (n) trace(n.dataset.node); }));
+['mouseout', 'focusout'].forEach(ev => $('#roadmap').addEventListener(ev, e => { if (e.target.closest('.f-node') && !e.relatedTarget?.closest?.('.f-node')) trace(null); }));
+
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; save(); render(); });
+
+// Zoom the flow (CSS zoom keeps offsetLeft/Top in the flow's own coordinates, so edges need no redraw).
+S.zoom ||= 1;
+function applyZoom() {
+  const f = $('.flow'); if (f) f.style.zoom = S.zoom;
+  $('#zoom-val').textContent = Math.round(S.zoom * 100) + '%';
+  $('.zoom').hidden = S.view !== 'flow';
+}
+document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+  const z = b.dataset.zoom, f = $('.flow');
+  S.zoom = z === 'fit' ? Math.min(1, ($('.flow-wrap').clientWidth - 4) / (f.scrollWidth)) : Math.min(1.5, Math.max(0.25, S.zoom + +z));
+  save(); applyZoom();
+});
 
 function renderPicker() {
   $('#pick-body').innerHTML = TYPES.map(([type, title, blurb]) => `<div class="pick-sec"><h3>${title}</h3><p class="muted">${blurb}</p><div class="chips">` +
@@ -80,8 +194,7 @@ function updateRec() {
   active().forEach(s => (s.rec || []).forEach(r => !S.spec.includes(r) && recs.add(r)));
   const names = [...recs].map(id => SPECS.find(s => s.id === id)).filter(Boolean);
   $('#rec').innerHTML = names.length ? '💡 Your picks pair well with: ' + names.map(s => `<b>${esc(s.t)}</b>`).join(', ') : '';
-  const n = active().filter(s => s.type !== 'core').length;
-  $('#pick-count').textContent = n + ' selected';
+  $('#pick-count').textContent = active().filter(s => s.type !== 'core').length + ' selected';
 }
 $('#pick-body').addEventListener('change', e => {
   const v = e.target.value;
@@ -100,11 +213,14 @@ function open(title, body) {
 function resList(rs) {
   return '<ul class="res">' + rs.map(res).map(([t, u, c]) => `<li><span class="cost ${c}">${c}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>';
 }
+const nodeLinks = ids => ids.length ? ids.map(id => `<button class="link-chip${S.done[id] ? ' done' : ''}" data-goto="${id}">${S.done[id] ? '✓ ' : ''}${esc(NODES[id].n.t)}</button>`).join('') : '<span class="muted">Nothing. You can start this right away.</span>';
 function showNode(id) {
   const x = NODES[id]; if (!x) return;
-  const n = x.n;
+  const n = x.n, on = onIds();
+  const after = [...on].filter(o => reqsOf(o, on).includes(id));
   const tags = [`<span class="tag">${esc(x.ph.t)}</span>`, n.w ? `<span class="tag">⏱ ${esc(n.w)}</span>` : '', x.spec ? `<span class="tag c" style="--c:${x.spec.c}">${esc(x.spec.t)}</span>` : ''].join('');
   open(n.t, `<div class="tags">${tags}</div><p>${esc(n.s)}</p>
+    <div class="deps"><div><b>Builds on</b> ${nodeLinks(reqsOf(id, on))}</div>${after.length ? `<div><b>Leads to</b> ${nodeLinks(after)}</div>` : ''}</div>
     <h3>Steps to learn it</h3><ol class="steps">${n.st.map((s, i) => `<li><label><input type="checkbox" data-step="${id}|${i}" ${S.steps[id + '|' + i] ? 'checked' : ''}><span>${esc(s)}</span></label></li>`).join('')}</ol>
     <h3>Prove it: tests &amp; projects</h3><ul class="checks">${n.ch.map(c => `<li><span class="kind ${c[0]}">${c[0] === 'T' ? 'TEST' : 'PROJECT'}</span><span>${esc(c.slice(2))}</span></li>`).join('')}</ul>
     <h3>Resources</h3>${resList(n.r)}
@@ -140,6 +256,7 @@ $('#dlg-body').addEventListener('change', e => {
   }
 });
 $('#dlg-body').addEventListener('click', e => {
+  const g = e.target.closest('[data-goto]'); if (g) return showNode(g.dataset.goto);
   const b = e.target.closest('[data-done]'); if (!b) return;
   const id = b.dataset.done; S.done[id] = !S.done[id] || undefined; save(); render(); showNode(id);
 });
@@ -170,15 +287,13 @@ $('#imp').onchange = async e => {
 };
 $('#rst').onclick = () => { if (confirm('Erase all progress and specialty choices in this browser? Export first if you want a backup.')) { localStorage.removeItem(KEY); location.reload(); } };
 
-// ---------- self-check: content minimums from the brief ----------
+// ---------- self-check: content minimums from the brief (full check: node tools/check.js) ----------
 Object.entries(NODES).forEach(([id, { n }]) => {
   console.assert(n.st.length >= 4, id, 'needs ≥4 steps');
   console.assert(n.ch.length >= 3 && n.ch.length <= 5, id, 'needs 3–5 checks');
   console.assert(n.r.length >= 5, id, 'needs ≥5 resources');
-  n.ch.forEach(c => console.assert(/^[TP]:/.test(c), id, 'bad check', c));
 });
 RM.ms.forEach(m => console.assert(m.p.length >= 20 && m.p.length <= 40, m.id, 'core projects should be 20–40, has', m.p.length));
-SPECS.forEach(s => (s.g || []).forEach(g => console.assert(RM.phases.some(p => p.id === g.ph), s.id, 'bad phase', g.ph)));
 
 renderPicker(); render(); renderSources();
 const h = location.hash.match(/^#([nm])\/(.+)$/);

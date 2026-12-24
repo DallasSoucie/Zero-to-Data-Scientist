@@ -5,8 +5,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/src="(data\/[^"]+)"/g)].map(m => m[1]);
 const ctx = vm.createContext({ console, encodeURIComponent });
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-vm.runInContext('this.SPECS=SPECS;this.RM=RM;this.RES=RES;this.SRC=SRC;', ctx);
-const { RM, SPECS, RES, SRC } = ctx;
+vm.runInContext('this.SPECS=SPECS;this.RM=RM;this.RES=RES;this.SRC=SRC;this.LANES=LANES;this.REQ=REQ;', ctx);
+const { RM, SPECS, RES, SRC, LANES, REQ } = ctx;
 const errs = [], ids = new Set();
 const res = r => typeof r === 'string' ? RES[r] : r;
 const checkNode = (n, where) => {
@@ -31,6 +31,21 @@ SPECS.forEach(s => {
   (s.rec || []).forEach(r => SPECS.some(x => x.id === r) || errs.push(`${s.id}: unknown rec ${r}`));
 });
 SPECS.forEach(s => (s.g || []).forEach(g => g.after && !ids.has(g.after) && errs.push(`${s.id}: unknown after ${g.after}`)));
+// Flow layout: lanes cover every core node once; REQ names real nodes in the same or an earlier phase; no cycles.
+const phaseOf = {}, coreIds = [];
+RM.phases.forEach((p, i) => p.g.forEach(g => g.n.forEach(n => { phaseOf[n.id] = i; coreIds.push(n.id); })));
+SPECS.forEach(s => (s.g || []).forEach(g => g.n.forEach(n => phaseOf[n.id] = phaseOrder(g.ph))));
+function phaseOrder(ph) { return RM.phases.findIndex(p => p.id === ph); }
+const laned = LANES.flatMap(l => l.ids);
+coreIds.forEach(id => { if (!laned.includes(id)) errs.push(`no lane for ${id}`); if (!(id in REQ)) errs.push(`no REQ for core node ${id}`); });
+laned.forEach(id => { if (!(id in phaseOf) || !coreIds.includes(id)) errs.push(`lane lists unknown/non-core ${id}`); });
+if (new Set(laned).size !== laned.length) errs.push('a node is in two lanes');
+Object.entries(REQ).forEach(([id, rs]) => {
+  if (!(id in phaseOf)) errs.push(`REQ for unknown ${id}`);
+  rs.forEach(r => { if (!(r in phaseOf)) errs.push(`${id} requires unknown ${r}`); else if (phaseOf[r] > phaseOf[id]) errs.push(`${id} requires later-phase ${r}`); });
+});
+const seen = {}, cyc = id => { if (seen[id] === 1) return errs.push(`cycle at ${id}`); if (seen[id]) return; seen[id] = 1; (REQ[id] || []).forEach(cyc); seen[id] = 2; };
+Object.keys(REQ).forEach(cyc);
 console.log(`${files.length} files · ${RM.phases.length} phases · ${SPECS.length} tracks · ${nodes} nodes · ${projs} projects`);
 RM.ms.forEach(m => console.log(`  ${m.id}: ${m.p.length} core + ${SPECS.reduce((a, s) => a + ((s.p || {})[m.id] || []).length, 0)} from tracks`));
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
