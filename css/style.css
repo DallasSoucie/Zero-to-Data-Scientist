@@ -190,3 +190,6 @@ ul.res li{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-bot
 @media (max-width:760px){.flow{--colw:140px}.f-node{font-size:.76rem}}
 .zoom{display:inline-flex;align-items:center;gap:.3rem;margin-left:.8rem}
 .zoom span{font-size:.8rem;min-width:3.2rem;text-align:center;color:var(--muted)}
+.flow-wrap{cursor:grab;user-select:none;-webkit-user-select:none}
+.flow-wrap.panning{cursor:grabbing}
+.flow-wrap.panning .f-node{pointer-events:none}

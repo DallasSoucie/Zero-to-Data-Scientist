@@ -168,6 +168,24 @@ function trace(id) {
 ['mouseover', 'focusin'].forEach(ev => $('#roadmap').addEventListener(ev, e => { const n = e.target.closest('.f-node'); if (n) trace(n.dataset.node); }));
 ['mouseout', 'focusout'].forEach(ev => $('#roadmap').addEventListener(ev, e => { if (e.target.closest('.f-node') && !e.relatedTarget?.closest?.('.f-node')) trace(null); }));
 
+// Drag to pan the flow. A press that moves more than a few pixels is a drag, and the click it ends with is swallowed.
+let pan = null, dragged = false;
+$('#roadmap').addEventListener('pointerdown', e => {
+  const w = e.target.closest('.flow-wrap');
+  if (!w || e.button !== 0 || e.pointerType === 'touch') return; // touch already scrolls natively
+  pan = { w, x: e.clientX, y: e.clientY, l: w.scrollLeft, t: w.scrollTop, id: e.pointerId };
+  dragged = false;
+});
+window.addEventListener('pointermove', e => {
+  if (!pan) return;
+  const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  if (!dragged) { dragged = true; pan.w.classList.add('panning'); pan.w.setPointerCapture?.(pan.id); }
+  pan.w.scrollLeft = pan.l - dx; pan.w.scrollTop = pan.t - dy;
+});
+window.addEventListener('pointerup', () => { if (pan) pan.w.classList.remove('panning'); pan = null; });
+$('#roadmap').addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view = b.dataset.view; save(); render(); });
 
 // Zoom the flow (CSS zoom keeps offsetLeft/Top in the flow's own coordinates, so edges need no redraw).
