@@ -95,5 +95,9 @@ const REQ = {
   'pbi-model': ['excel-analysis', 'sql-agg'], 'pbi-reports': ['pbi-model'],
   'tab-basics': ['viz-principles'], 'tab-adv': ['tab-basics'],
   'cad-basics': ['m-geom'], 'cad-gis': ['cad-basics', 'geo-crs'],
-  'c3d-basics': ['cad-basics'], 'c3d-adv': ['c3d-basics', 'geo-terrain'],
+  'c3d-basics': ['cad-basics'],
+  // R language
+  'r-basics': ['py-functions', 'dev-env'], 'r-tidy': ['r-basics', 'sql-agg'], 'r-ggplot': ['r-tidy', 'viz-principles'], 'r-report': ['r-ggplot'],
+  'r-spatial': ['r-tidy', 'geo-crs'], 'r-stats': ['r-tidy', 'regression'], 'r-ml': ['r-stats', 'sklearn'],
+  'r-shiny': ['r-report', 'be-apis'], 'r-python': ['r-report', 'sql-python'], 'c3d-adv': ['c3d-basics', 'geo-terrain'],
 };

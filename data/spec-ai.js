@@ -198,7 +198,7 @@ SPECS.push({
 });
 
 SPECS.push({
-  id: 'bayes', type: 'spec', t: 'Bayesian Data Science', c: '#4e342e', rec: ['causal'],
+  id: 'bayes', type: 'spec', t: 'Bayesian Data Science', c: '#4e342e', rec: ['causal', 'rlang'],
   d: 'Probabilistic programming, hierarchical models, MCMC diagnostics and Bayesian workflow.',
   g: [{ ph: 'p4', after: 'bayes-intro', t: 'Bayesian Data Science', n: [
     N('bayes-pp', 'Probabilistic programming with PyMC', '3 wks', 'Specify models, sample posteriors with MCMC, diagnose convergence and check models.',

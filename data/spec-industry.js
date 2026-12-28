@@ -29,7 +29,7 @@ SPECS.push({
 });
 
 SPECS.push({
-  id: 'health', type: 'ind', t: 'Healthcare / Biomedical Data Science', c: '#c62828', rec: ['causal', 'bayes'],
+  id: 'health', type: 'ind', t: 'Healthcare / Biomedical Data Science', c: '#c62828', rec: ['causal', 'bayes', 'rlang'],
   d: 'Health services, population/public health, epidemiology, clinical data and biomedical analytics (Northern Health, VCH, Island Health, Fraser Health, Interior Health, PHSA, AHS).',
   g: [{ ph: 'p4', t: 'Health: Foundations', n: [
     N('hl-epi', 'Epidemiology & public health data', '3 wks', 'Rates, standardisation, study designs, measures of association, surveillance, and the Canadian health data landscape.',
@@ -53,7 +53,7 @@ SPECS.push({
 });
 
 SPECS.push({
-  id: 'env', type: 'ind', t: 'Environmental / Climate Data Science', c: '#2e7d32', rec: ['geo', 'ts'],
+  id: 'env', type: 'ind', t: 'Environmental / Climate Data Science', c: '#2e7d32', rec: ['geo', 'ts', 'rlang'],
   d: 'Climate data, hydrology, air quality, biodiversity, wildfire and environmental monitoring (ECCC, BC ENV, Alberta EPA, consultancies).',
   g: [{ ph: 'p3', t: 'Environment: Data', n: [
     N('env-data', 'Environmental & climate data formats', '2–3 wks', 'NetCDF/Zarr gridded data, climate models (CMIP6), station data, hydrometric data and environmental monitoring networks.',
@@ -106,7 +106,7 @@ SPECS.push({
 });
 
 SPECS.push({
-  id: 'publicsector', type: 'ind', t: 'Public Sector & Policy Analytics', c: '#0d47a1', rec: ['causal', 'powerbi', 'geo'],
+  id: 'publicsector', type: 'ind', t: 'Public Sector & Policy Analytics', c: '#0d47a1', rec: ['causal', 'powerbi', 'geo', 'rlang'],
   d: 'Municipal, provincial and federal government analytics: performance measurement, program evaluation, budgeting, census and survey data.',
   g: [{ ph: 'p3', t: 'Public Sector', n: [
     N('gov-found', 'How government works & government data', '2 wks', 'Municipal/regional/provincial/federal roles, budgeting, service plans, performance measurement, and the data each level produces (including StatCan).',

@@ -118,7 +118,7 @@ const gbk = {
 
 SPECS.push({
   id: 'geo', type: 'spec', t: 'Geospatial Data Science', c: '#0b8f6a', on: false,
-  rec: ['etl', 'cad', 'civil3d', 'env', 'forestry', 'publicsector'],
+  rec: ['etl', 'cad', 'civil3d', 'env', 'forestry', 'publicsector', 'rlang'],
   d: 'GIS, spatial analysis, remote sensing, LiDAR, spatial statistics, spatial ML, web mapping and spatial data engineering, built on BC and Alberta data.',
   g: [
     { ph: 'p1', t: 'Geospatial: Getting Started', n: [
