@@ -1,5 +1,5 @@
 /* Extra resources for specialty, industry and tool topics; then merge MORE into every node (dropping duplicate URLs). */
-Object.assign(MORE, {
+Object.entries({
   // ---------- Geospatial ----------
   'geo-intro': [['Esri: What is GIS?', 'https://www.esri.com/en-us/what-is-gis/overview', F], ['GIS Lounge', 'https://www.gislounge.com/', F], ['GoGeomatics Canada', 'https://gogeomatics.ca/', F], rd('gis'), yt('What is GIS? Introduction', 'what is gis introduction geographic information systems'), cs('gis')],
   'geo-qgis1': [['QGIS: A Gentle Introduction to GIS (free)', 'https://docs.qgis.org/latest/en/docs/gentle_gis_introduction/', F], ['Klas Karlsson QGIS tutorials (YouTube)', 'https://www.youtube.com/@KlasKarlsson', F], ['QGIS plugins repository', 'https://plugins.qgis.org/', F], rd('QGIS'), bk('Locate Press QGIS books', 'locate press qgis'), ['Spatial Thoughts: Introduction to QGIS (free course)', 'https://courses.spatialthoughts.com/introduction-to-qgis.html', F]],
@@ -107,7 +107,7 @@ Object.assign(MORE, {
   'cad-gis': [['FME: CAD to GIS tutorial', 'https://support.safe.com/hc/en-us/articles/25407505040269', F], ['Esri: CAD to geodatabase', 'https://pro.arcgis.com/en/pro-app/latest/tool-reference/conversion/cad-to-geodatabase.htm', F], ['LandXML', 'http://www.landxml.org/', F], ['BricsCAD (alternative CAD, trial)', 'https://www.bricsys.com/', P], so('autocad'), yt('Georeference CAD in QGIS / ArcGIS', 'georeference cad drawing arcgis pro qgis')],
   'c3d-basics': [['Autodesk Civil 3D learning', 'https://www.autodesk.com/learn/ondemand/collection/civil-3d', F], ['Civil 3D tutorials (Autodesk help)', 'https://help.autodesk.com/view/CIV3D/2026/ENU/?guid=GUID-B6CF98F9-FF6F-4FF5-8022-60EB21A611A7', F], ['City of Edmonton design standards', 'https://www.edmonton.ca/city_government/documents/design-and-construction-standards', F], rd('Civil3D'), ud('civil 3d'), li('civil 3d essential training')],
   'c3d-adv': [['Dynamo Primer', 'https://primer2.dynamobim.org/', F], ['Autodesk University: Civil 3D classes', 'https://www.autodesk.com/autodesk-university/search?query=civil%203d', F], yt('Civil 3D tips and workflows', 'civil 3d tips workflows'), ['Autodesk Civil 3D certified professional exam', 'https://www.autodesk.com/certification/learn/certifications/civil-3d-certified-professional', P], rd('civilengineering'), ud('civil 3d advanced corridor')],
-});
+}).forEach(([id, rs]) => MORE[id] = (MORE[id] || []).concat(rs));
 
 // Merge: append MORE to each node's resources, skipping URLs it already has.
 (() => {

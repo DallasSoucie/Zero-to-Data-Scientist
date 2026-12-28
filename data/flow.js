@@ -4,11 +4,11 @@
    REQ entry they build on the previous node in their group. REQ may name nodes from tracks that
    are switched off; those links are simply skipped. */
 const LANES = [
-  { id: 'math', t: 'Math', ids: ['m-arith', 'm-ratio', 'm-alg1', 'm-poly', 'm-geom', 'm-trig', 'm-func', 'm-precalc', 'calc1', 'calc2', 'calc-mv', 'la1', 'la2', 'discrete', 'optim'] },
+  { id: 'math', t: 'Math', ids: ['m-arith', 'm-ratio', 'm-alg1', 'm-poly', 'm-geom', 'm-trig', 'm-func', 'm-precalc', 'calc1', 'calc2', 'calc-mv', 'la1', 'la2', 'numerical', 'discrete', 'optim'] },
   { id: 'stats', t: 'Statistics', ids: ['stats-desc', 'probability', 'distributions', 'sampling', 'hyp-test', 'regression', 'exp-design', 'bayes-intro'] },
   { id: 'code', t: 'Programming', ids: ['computer-basics', 'cli-basics', 'dev-env', 'py-basics', 'py-control', 'py-collections', 'py-functions', 'git-basics', 'github', 'py-files', 'py-oop', 'py-dsa', 'py-env', 'clean-code', 'testing', 'shell-adv'] },
-  { id: 'data', t: 'Data & SQL', ids: ['excel-basics', 'excel-analysis', 'sql-concepts', 'sql-select', 'sql-agg', 'numpy', 'pandas-basics', 'pandas-wrangle', 'data-cleaning', 'sql-adv', 'db-design', 'sql-python', 'apis', 'scraping', 'open-data', 'eda', 'etl-elt', 'warehousing', 'orchestration', 'big-data'] },
-  { id: 'viz', t: 'Visualization', ids: ['viz-principles', 'mpl-sns', 'interactive-viz', 'reports'] },
+  { id: 'data', t: 'Data & SQL', ids: ['excel-basics', 'excel-analysis', 'sql-concepts', 'sql-select', 'sql-agg', 'numpy', 'pandas-basics', 'pandas-wrangle', 'data-cleaning', 'sql-adv', 'db-design', 'sql-python', 'apis', 'scraping', 'open-data', 'eda', 'etl-elt', 'warehousing', 'orchestration', 'big-data', 'postgres-deep'] },
+  { id: 'viz', t: 'Visualization', ids: ['viz-principles', 'mpl-sns', 'interactive-viz', 'reports', 'bi-dashboards'] },
   { id: 'ml', t: 'ML & AI', ids: ['ml-concepts', 'sklearn', 'linear-models', 'trees', 'other-sup', 'clustering', 'dimred', 'anomaly', 'evaluation', 'feat-eng', 'tuning-imb', 'interpret', 'ts-basics', 'nn-basics', 'ethics', 'mlops', 'llm-literacy'] },
   { id: 'web', t: 'Web & Software', ids: ['web-how', 'html-css', 'js-basics', 'fe-dom', 'fe-react', 'fe-dataviz', 'be-apis', 'be-node', 'be-security', 'fullstack-app', 'cloud', 'docker'] },
   { id: 'pro', t: 'Professional & Career', ids: ['learn-to-learn', 'what-is-ds', 'writing', 'problem-solving', 'business-acumen', 'storytelling', 'stakeholders', 'pm-agile', 'documentation', 'domain', 'portfolio', 'brand', 'resume', 'job-search', 'interview-tech', 'interview-beh', 'certs', 'cont-learning'] },
@@ -39,7 +39,7 @@ const REQ = {
   // p4
   'calc1': ['m-func'], 'calc2': ['calc1'], 'calc-mv': ['calc2'], 'la1': ['m-precalc', 'numpy'], 'la2': ['la1'],
   'sampling': ['distributions'], 'hyp-test': ['sampling'], 'regression': ['hyp-test', 'la1'], 'exp-design': ['hyp-test'], 'bayes-intro': ['hyp-test'],
-  'discrete': ['m-precalc'], 'optim': ['calc-mv', 'la1'],
+  'discrete': ['m-precalc'], 'optim': ['calc-mv', 'la1'], 'numerical': ['calc1', 'la1'],
   // p5
   'ml-concepts': ['regression', 'eda'], 'sklearn': ['ml-concepts'], 'linear-models': ['sklearn'], 'trees': ['sklearn'], 'other-sup': ['sklearn'],
   'clustering': ['sklearn'], 'dimred': ['la2', 'sklearn'], 'anomaly': ['clustering'], 'evaluation': ['linear-models', 'trees'],
@@ -47,7 +47,7 @@ const REQ = {
   'nn-basics': ['optim', 'linear-models'], 'ethics': ['ml-concepts'],
   // p6
   'clean-code': ['py-env'], 'testing': ['clean-code'], 'shell-adv': ['cli-basics'],
-  'etl-elt': ['sql-python', 'data-cleaning'], 'warehousing': ['etl-elt', 'db-design'], 'orchestration': ['etl-elt', 'shell-adv'], 'big-data': ['sql-python'],
+  'etl-elt': ['sql-python', 'data-cleaning'], 'warehousing': ['etl-elt', 'db-design'], 'orchestration': ['etl-elt', 'shell-adv'], 'big-data': ['sql-python'], 'postgres-deep': ['db-design', 'shell-adv'], 'bi-dashboards': ['interactive-viz', 'warehousing'],
   'be-apis': ['sql-python', 'web-how', 'clean-code'], 'be-node': ['js-basics', 'be-apis'], 'be-security': ['be-apis'], 'fullstack-app': ['fe-react', 'be-security'],
   'cloud': ['shell-adv'], 'docker': ['shell-adv'], 'mlops': ['docker', 'be-apis', 'evaluation'], 'llm-literacy': ['nn-basics', 'apis'],
   // p7
@@ -64,7 +64,7 @@ const REQ = {
   'geo-terrain': ['geo-rasterpy'], 'geo-rs': ['geo-rasterpy'], 'geo-rs-class': ['geo-rs', 'trees'], 'geo-gee': ['geo-rs'], 'geo-lidar': ['geo-terrain'],
   'geo-ml': ['geo-rs-class', 'evaluation'], 'geo-network': ['geopandas', 'discrete'], 'geo-mcda': ['geo-network', 'optim'],
   'geo-etl': ['etl-elt', 'geo-gdal'], 'geo-services': ['postgis', 'be-apis'], 'geo-automation': ['geo-arcgis'], 'geo-webapp': ['geo-services', 'fullstack-app', 'geo-webmap'],
-  'geo-bigspatial': ['big-data', 'postgis'], 'geo-field': ['geo-arcgis'], 'geo-career': ['portfolio'],
+  'geo-bigspatial': ['big-data', 'postgis'], 'geo-3d': ['geo-lidar', 'geo-webmap'], 'geo-field': ['geo-arcgis'], 'geo-career': ['portfolio'],
   // Methods
   'dl-train': ['nn-basics'], 'dl-cnn': ['dl-train'], 'dl-seq': ['dl-train'],
   'nlp-classic': ['sklearn'], 'nlp-embed': ['nlp-classic', 'nn-basics'], 'nlp-ie': ['nlp-classic'],

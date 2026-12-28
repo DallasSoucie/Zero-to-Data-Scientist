@@ -295,6 +295,13 @@ SPECS.push({
         ch: ['T:Aggregate 10M points to H3 hexagons at 3 resolutions and map them.', 'P:Process all of BC\'s OSM buildings with Sedona or DuckDB spatial and summarise them by municipality.', 'T:Explain why hexagons are useful for spatial aggregation.'],
         r: [ors('spatial big data'), 'h3', 'sedona', 'duckdb-spatial', 'geoparquet', ['BigQuery GIS', 'https://cloud.google.com/bigquery/docs/geospatial-intro', F], 'cng'] },
     ]},
+    { ph: 'p6', t: 'Geospatial: 3D & Digital Twins', n: [
+      { id: 'geo-3d', t: '3D GIS, BIM & digital twins', w: '2–3 wks',
+        s: '3D city and terrain models, web globes and BIM–GIS integration: the basis of digital twins that municipalities, utilities and engineering firms are building.',
+        st: ['3D data types: DEM/DSM, point clouds, meshes, 3D buildings (LOD1–LOD3).', 'QGIS 3D map view and ArcGIS Pro scenes; extrude buildings from heights.', 'Web 3D: CesiumJS, 3D Tiles, deck.gl and MapLibre terrain.', 'Open 3D standards: CityJSON/CityGML, 3D Tiles, IFC (BIM).', 'BIM ↔ GIS: bring IFC/Revit or Civil 3D models into a GIS scene.', 'Digital twin concepts: live sensor feeds on 3D context.'],
+        ch: ['T:Explain LOD1 vs LOD2 building models and when each is enough.', 'P:Build a 3D scene of downtown Prince George or Calgary with extruded buildings and LiDAR terrain in QGIS or ArcGIS Pro.', 'P:Publish a CesiumJS web globe with 3D Tiles and one live data layer (e.g. river level or air quality).'],
+        r: [['Cesium learning (CesiumJS tutorials)', 'https://cesium.com/learn/', F], ['3D Tiles specification', 'https://github.com/CesiumGS/3d-tiles', F], ['CityJSON', 'https://www.cityjson.org/', F], ['QGIS: 3D map view', 'https://docs.qgis.org/latest/en/docs/user_manual/map_views/3d_map_view.html', F], ['ArcGIS Pro: scenes', 'https://pro.arcgis.com/en/pro-app/latest/help/mapping/map-authoring/scenes.htm', F], ['buildingSMART: IFC standard', 'https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/', F], ['IfcOpenShell (IFC in Python)', 'https://docs.ifcopenshell.org/', F], ['deck.gl examples', 'https://deck.gl/examples', F], ['Google Earth', 'https://earth.google.com/', F], ['Awesome GIS: 3D applications section', 'https://github.com/sshuair/awesome-gis', F], ud('cesium js 3d gis'), yt('Digital twin GIS tutorial', 'digital twin gis 3d tutorial')] },
+    ]},
     { ph: 'p7', t: 'Geospatial: Field, Survey & Career', n: [
       { id: 'geo-field', t: 'Field data, GNSS, surveying & drones', w: '2–3 wks',
         s: 'Data collection: mobile GIS (Field Maps, Survey123, QField), GNSS accuracy and PPP corrections, surveying basics, legal surveys in BC/AB, and drone photogrammetry.',
