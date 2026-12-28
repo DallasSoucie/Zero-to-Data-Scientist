@@ -256,8 +256,13 @@ function open(title, body) {
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
+const COST = [['free', 'Free'], ['freemium', 'Free to start, paid extras'], ['paid', 'Paid (check your library first)']];
 function resList(rs) {
-  return '<ul class="res">' + rs.map(res).map(([t, u, c]) => `<li><span class="cost ${c}">${c}</span><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>';
+  const all = rs.map(res);
+  return COST.map(([c, label]) => {
+    const g = all.filter(r => r[2] === c);
+    return g.length ? `<h4 class="res-h"><span class="cost ${c}">${c}</span> ${label} · ${g.length}</h4><ul class="res">` + g.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>' : '';
+  }).join('');
 }
 const nodeLinks = ids => ids.length ? ids.map(id => `<button class="link-chip${S.done[id] ? ' done' : ''}" data-goto="${id}">${S.done[id] ? '✓ ' : ''}${esc(NODES[id].n.t)}</button>`).join('') : '<span class="muted">Nothing. You can start this right away.</span>';
 function showNode(id) {
@@ -269,7 +274,7 @@ function showNode(id) {
     <div class="deps"><div><b>Builds on</b> ${nodeLinks(reqsOf(id, on))}</div>${after.length ? `<div><b>Leads to</b> ${nodeLinks(after)}</div>` : ''}</div>
     <h3>Steps to learn it</h3><ol class="steps">${n.st.map((s, i) => `<li><label><input type="checkbox" data-step="${id}|${i}" ${S.steps[id + '|' + i] ? 'checked' : ''}><span>${esc(s)}</span></label></li>`).join('')}</ol>
     <h3>Prove it: tests &amp; projects</h3><ul class="checks">${n.ch.map(c => `<li><span class="kind ${c[0]}">${c[0] === 'T' ? 'TEST' : 'PROJECT'}</span><span>${esc(c.slice(2))}</span></li>`).join('')}</ul>
-    <h3>Resources</h3>${resList(n.r)}
+    <h3>Resources (${n.r.length})</h3>${resList(n.r)}
     <button class="done-btn${S.done[id] ? ' is-done' : ''}" data-done="${id}">${S.done[id] ? '✓ Completed (click to undo)' : 'Mark node complete'}</button>`);
   history.replaceState(null, '', '#n/' + id);
 }

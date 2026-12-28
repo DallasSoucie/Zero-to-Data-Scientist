@@ -3,7 +3,7 @@
 const q = (base, term) => base + enc(term);
 const bcdc = t => ['BC Data Catalogue: "' + t + '"', q('https://catalogue.data.gov.bc.ca/dataset?q=', t)];
 const abod = t => ['Alberta Open Data: "' + t + '"', q('https://open.alberta.ca/opendata?q=', t)];
-const cod = t => ['Open Government Canada: "' + t + '"', q('https://open.canada.ca/data/en/dataset?q=', t)];
+const cod = t => ['Open Government Canada: "' + t + '"', q('https://search.open.canada.ca/opendata/?search_text=', t)];
 const van = t => ['Vancouver Open Data: "' + t + '"', q('https://opendata.vancouver.ca/explore/?q=', t)];
 const vic = t => ['Victoria Open Data: "' + t + '"', q('https://opendata.victoria.ca/search?q=', t)];
 const pg = t => ['Prince George Open Data: "' + t + '"', q('https://data-cityofpg.opendata.arcgis.com/search?q=', t)];

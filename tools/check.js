@@ -14,7 +14,8 @@ const checkNode = (n, where) => {
   if (n.st.length < 4) errs.push(`${where}/${n.id}: ${n.st.length} steps`);
   if (n.ch.length < 3 || n.ch.length > 5) errs.push(`${where}/${n.id}: ${n.ch.length} checks`);
   n.ch.forEach(c => /^[TP]:/.test(c) || errs.push(`${n.id}: bad check ${c}`));
-  if (n.r.length < 5) errs.push(`${where}/${n.id}: ${n.r.length} resources`);
+  if (n.r.length < 10) errs.push(`${where}/${n.id}: ${n.r.length} resources (want ≥10)`);
+  const us = n.r.map(r => res(r)?.[1]); if (new Set(us).size !== us.length) errs.push(`${n.id}: duplicate resource URL`);
   n.r.forEach(r => { const x = res(r); if (!x || !/^https?:/.test(x[1]) || !['free', 'paid', 'freemium'].includes(x[2])) errs.push(`${n.id}: bad resource ${JSON.stringify(r)}`); });
 };
 const checkProj = (p, where) => {

@@ -210,3 +210,5 @@ ul.res li{display:flex;gap:.6rem;align-items:baseline;padding:.3rem 0;border-bot
 .guide-card .info-more{margin-top:auto;align-self:flex-start}
 #guide h3{margin:1.2rem 0 .5rem;font-size:1rem}
 @media (max-width:560px){.info-dl{grid-template-columns:1fr}.info-dl dt{margin-top:.3rem}}
+.res-h{margin:.8rem 0 .2rem;font-size:.85rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+ul.res li{padding:.25rem 0 .25rem .2rem}
