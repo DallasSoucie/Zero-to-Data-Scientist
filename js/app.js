@@ -273,7 +273,7 @@ function showNode(id) {
   open(n.t, `<div class="tags">${tags}</div><p>${esc(n.s)}</p>
     <div class="deps"><div><b>Builds on</b> ${nodeLinks(reqsOf(id, on))}</div>${after.length ? `<div><b>Leads to</b> ${nodeLinks(after)}</div>` : ''}</div>
     <h3>Steps to learn it</h3><ol class="steps">${n.st.map((s, i) => `<li><label><input type="checkbox" data-step="${id}|${i}" ${S.steps[id + '|' + i] ? 'checked' : ''}><span>${esc(s)}</span></label></li>`).join('')}</ol>
-    <h3>Prove it: tests &amp; projects</h3><ul class="checks">${n.ch.map(c => `<li><span class="kind ${c[0]}">${c[0] === 'T' ? 'TEST' : 'PROJECT'}</span><span>${esc(c.slice(2))}</span></li>`).join('')}</ul>
+    <h3>Prove it: tests &amp; projects</h3><ul class="checks">${[...n.ch].sort((a, b) => (a[0] === b[0] ? 0 : a[0] === 'T' ? -1 : 1)).map(c => `<li><span class="kind ${c[0]}">${c[0] === 'T' ? 'TEST' : 'PROJECT'}</span><span>${esc(c.slice(2))}</span></li>`).join('')}</ul>
     <h3>Resources (${n.r.length})</h3>${resList(n.r)}
     <button class="done-btn${S.done[id] ? ' is-done' : ''}" data-done="${id}">${S.done[id] ? '✓ Completed (click to undo)' : 'Mark node complete'}</button>`);
   history.replaceState(null, '', '#n/' + id);
@@ -341,7 +341,7 @@ $('#rst').onclick = () => { if (confirm('Erase all progress and specialty choice
 // ---------- self-check: content minimums from the brief (full check: node tools/check.js) ----------
 Object.entries(NODES).forEach(([id, { n }]) => {
   console.assert(n.st.length >= 4, id, 'needs ≥4 steps');
-  console.assert(n.ch.length >= 3 && n.ch.length <= 5, id, 'needs 3–5 checks');
+  console.assert(n.ch.filter(c => c[0] === 'T').length >= 3 && n.ch.filter(c => c[0] === 'P').length >= 3, id, 'needs ≥3 tests and ≥3 projects');
   console.assert(n.r.length >= 5, id, 'needs ≥5 resources');
 });
 RM.ms.forEach(m => console.assert(m.p.length >= 20 && m.p.length <= 40, m.id, 'core projects should be 20–40, has', m.p.length));

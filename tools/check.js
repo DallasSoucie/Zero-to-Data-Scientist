@@ -12,7 +12,8 @@ const res = r => typeof r === 'string' ? RES[r] : r;
 const checkNode = (n, where) => {
   if (ids.has(n.id)) errs.push(`duplicate id ${n.id}`); ids.add(n.id);
   if (n.st.length < 4) errs.push(`${where}/${n.id}: ${n.st.length} steps`);
-  if (n.ch.length < 3 || n.ch.length > 5) errs.push(`${where}/${n.id}: ${n.ch.length} checks`);
+  const nt = n.ch.filter(c => c[0] === 'T').length, np = n.ch.length - nt;
+  if (n.ch.length < 6 || nt < 3 || np < 3) errs.push(`${where}/${n.id}: ${nt} tests + ${np} projects (want ≥3 each)`);
   n.ch.forEach(c => /^[TP]:/.test(c) || errs.push(`${n.id}: bad check ${c}`));
   if (n.r.length < 10) errs.push(`${where}/${n.id}: ${n.r.length} resources (want ≥10)`);
   const us = n.r.map(r => res(r)?.[1]); if (new Set(us).size !== us.length) errs.push(`${n.id}: duplicate resource URL`);
