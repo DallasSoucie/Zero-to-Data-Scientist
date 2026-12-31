@@ -32,9 +32,10 @@ function update(out) {
     if (mine === null) { if (b === null) { fs.mkdirSync(path.dirname(v), { recursive: true }); fs.writeFileSync(v, n); r.added.push(rel); } else r.skipped.push(rel + ' (you deleted it)'); continue; }
     if (b === null) { if (mine !== n) r.skipped.push(rel + ' (you have your own note with this name)'); continue; }
     if (mine === b) { fs.writeFileSync(v, n); r.updated.push(rel); continue; }
-    const st = cp.spawnSync('git', ['merge-file', '-L', 'yours', '-L', 'last build', '-L', 'roadmap', v, path.join(base, rel), path.join(next, rel)]).status;
+    const st = cp.spawnSync('git', ['merge-file', '--diff3', '-L', 'yours', '-L', 'last build', '-L', 'roadmap', v, path.join(base, rel), path.join(next, rel)]).status;
     if (st < 0 || st === null) die('git merge-file failed on ' + rel);
-    (st ? r.conflicts : r.merged).push(rel);
+    const left = st ? resolveTicks(v) : 0;
+    (left ? r.conflicts : r.merged).push(rel);
   }
   const gone = files(base).filter(rel => !fs.existsSync(path.join(next, rel)) && fs.existsSync(path.join(out, rel)));
   fs.writeFileSync(mark, head + '\n');
@@ -42,6 +43,20 @@ function update(out) {
   console.log(`${was.slice(0, 7)} → ${head.slice(0, 7)}: ${r.updated.length} updated, ${r.added.length} added, ${r.merged.length} merged with your edits`);
   [['Merged with your edits', r.merged], ['CONFLICTS — fix the <<<<<<< blocks in Obsidian', r.conflicts], ['Skipped', r.skipped], ['No longer in the roadmap (left in place)', gone]]
     .forEach(([t, l]) => l.length && console.log(`\n${t}:\n  ${l.join('\n  ')}`));
+}
+
+// A conflict where your only change was ticking boxes: take the roadmap's lines and re-tick the ones whose
+// text is unchanged (a reworded item comes back unticked). Returns how many conflicts are left for you.
+function resolveTicks(file) {
+  let left = 0;
+  const untick = s => s.replace(/^(\s*- )\[x\]/gim, '$1[ ]');
+  const txt = fs.readFileSync(file, 'utf8').replace(/^<<<<<<< yours\n([\s\S]*?)^\|\|\|\|\|\|\| last build\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> roadmap\n/gm, (all, mine, was, now) => {
+    if (untick(mine) !== was) return left++, all;
+    const ticked = new Set(mine.split('\n').filter(l => /^\s*- \[x\]/i.test(l)).map(untick));
+    return now.split('\n').map(l => ticked.has(l) ? l.replace('[ ]', '[x]') : l).join('\n');
+  });
+  fs.writeFileSync(file, txt);
+  return left;
 }
 
 const [root, out] = process.argv.slice(3);
